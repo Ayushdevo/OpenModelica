@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.log
+*.sqlite3
+*.db
+.venv/
+venv/
+.idea/
+.pytest_cache/
+.DS_Store
+build/
+dist/
+*.spec
+compiled_model/
+logs/
