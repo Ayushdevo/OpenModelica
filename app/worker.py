@@ -34,7 +34,7 @@ class SimulationWorker(QObject):
 
     def run(self) -> None:
         self.started.emit()
-        self.progress.emit(0)
+        self.progress.emit(-1)
         self.output.emit("=" * 60)
         self.output.emit("Simulation started")
         self.output.emit("=" * 60)
