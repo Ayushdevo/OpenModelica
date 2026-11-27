@@ -217,7 +217,7 @@ class MainWindow(QMainWindow):
 
         self.thread.started.connect(self.worker.run)
         self.worker.started.connect(lambda: None)
-        self.worker.finished.connect(self._on_finished)
+        self.thread.finished.connect(self._on_finished)
         self.worker.success.connect(self._handle_success)
         self.worker.error.connect(self._handle_error)
         self.worker.output.connect(self._append_output)
@@ -228,7 +228,7 @@ class MainWindow(QMainWindow):
 
         self.thread.start()
 
-    def _on_finished(self, result: object) -> None:
+    def _on_finished(self) -> None:
         self._set_running_state(False)
         if self.thread is not None:
             self.thread = None
@@ -256,7 +256,8 @@ class MainWindow(QMainWindow):
         AppDialogs.show_error(self, "Simulation Error", message)
 
     def closeEvent(self, event) -> None:
-        if self.thread is not None and self.thread.isRunning():
-            self.thread.requestInterruption()
-            self.thread.quit()
+        if self.thread is not None:
+            event.ignore()
+            self.status_bar.showMessage("Wait for the simulation to finish before closing.")
+            return
         super().closeEvent(event)
