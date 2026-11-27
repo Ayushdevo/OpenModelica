@@ -198,14 +198,6 @@ class MainWindow(QMainWindow):
         self.console.clear()
         self._set_running_state(True)
         self.status_bar.showMessage("Running simulation...")
-        self._append_output("=" * 60)
-        self._append_output("Simulation Started")
-        self._append_output("=" * 60)
-        self._append_output(f"Executable : {executable}")
-        self._append_output(f"Start Time : {start_value}")
-        self._append_output(f"Stop Time  : {stop_value}")
-        self._append_output("")
-
         self.thread = QThread(self)
         self.worker = SimulationWorker(
             executable=executable,
@@ -216,7 +208,6 @@ class MainWindow(QMainWindow):
         self.worker.moveToThread(self.thread)
 
         self.thread.started.connect(self.worker.run)
-        self.worker.started.connect(lambda: None)
         self.thread.finished.connect(self._on_finished)
         self.worker.success.connect(self._handle_success)
         self.worker.error.connect(self._handle_error)
