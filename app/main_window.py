@@ -67,8 +67,6 @@ class MainWindow(QMainWindow):
         executable_row = QHBoxLayout()
         self.executable_edit = QLineEdit()
         self.executable_edit.setPlaceholderText("Select compiled executable (.exe or .bat)")
-        if DEFAULT_EXECUTABLE.exists():
-            self.executable_edit.setText(str(DEFAULT_EXECUTABLE))
 
         browse_button = QPushButton("Browse")
         browse_button.clicked.connect(self.browse_executable)
@@ -126,16 +124,15 @@ class MainWindow(QMainWindow):
         if self.executable_edit.text().strip():
             return
 
-        # Prefer a single .bat when available (it usually sets required PATH)
-        exes = sorted(p for p in MODEL_DIR.glob("*.exe") if p.is_file())
-        bats = sorted(p for p in MODEL_DIR.glob("*.bat") if p.is_file())
-
-        chosen: Optional[Path] = None
-        if len(bats) >= 1:
-            # Prefer the first .bat if any are present
-            chosen = bats[0]
-        elif len(exes) == 1:
-            chosen = exes[0]
+        candidates = sorted(
+            p for p in MODEL_DIR.glob("*")
+            if p.is_file() and p.suffix.lower() in {".exe", ".bat"}
+        )
+        chosen = None
+        if DEFAULT_EXECUTABLE.is_file():
+            chosen = DEFAULT_EXECUTABLE
+        elif candidates and len({p.stem for p in candidates}) == 1:
+            chosen = next((p for p in candidates if p.suffix.lower() == ".bat"), candidates[0])
 
         if chosen:
             self.executable_edit.setText(str(chosen))
