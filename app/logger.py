@@ -13,9 +13,9 @@ class SimulationLogger:
 
     def __init__(self, log_file: Optional[Path] = None) -> None:
         self.log_file = log_file or LOGS_DIR / "simulation.log"
-        LOGS_DIR.mkdir(parents=True, exist_ok=True)
+        self.log_file.parent.mkdir(parents=True, exist_ok=True)
 
-        self._logger = logging.getLogger("openmodelica_desktop_runner")
+        self._logger = logging.getLogger(f"openmodelica_desktop_runner.{self.log_file.resolve()}")
         self._logger.setLevel(logging.INFO)
         self._logger.propagate = False
 
