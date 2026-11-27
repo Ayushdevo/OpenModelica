@@ -195,6 +195,12 @@ class MainWindow(QMainWindow):
             AppDialogs.show_warning(self, "Validation Error", message)
             return
 
+        try:
+            logger = SimulationLogger()
+        except OSError as exc:
+            AppDialogs.show_error(self, "Log File Error", f"Could not open the simulation log: {exc}")
+            return
+
         self.console.clear()
         self._set_running_state(True)
         self.status_bar.showMessage("Running simulation...")
@@ -203,7 +209,7 @@ class MainWindow(QMainWindow):
             executable=executable,
             start=start_value,
             stop=stop_value,
-            logger=SimulationLogger(),
+            logger=logger,
         )
         self.worker.moveToThread(self.thread)
 
