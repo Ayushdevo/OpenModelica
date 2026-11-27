@@ -32,24 +32,15 @@ class ModelRunner:
 
         command = ModelRunner.build_command(executable_path, start, stop)
 
-        if executable_path.suffix.lower() == ".bat":
-            process = subprocess.Popen(
-                command,
-                cwd=str(executable_path.parent),
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-                shell=True,
-            )
-        else:
-            process = subprocess.Popen(
-                command,
-                cwd=str(executable_path.parent),
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-                shell=False,
-            )
+        process = subprocess.Popen(
+            command,
+            cwd=str(executable_path.parent),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            errors="replace",
+            shell=executable_path.suffix.lower() == ".bat",
+        )
 
         stdout, stderr = process.communicate()
         return SimulationResult(
