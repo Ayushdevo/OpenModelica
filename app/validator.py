@@ -22,8 +22,12 @@ class InputValidator:
         try:
             start_value = int(start)
             stop_value = int(stop)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             return False, "Start and Stop time must be integers."
+
+        for raw, value in ((start, start_value), (stop, stop_value)):
+            if isinstance(raw, bool) or (not isinstance(raw, str) and raw != value):
+                return False, "Start and Stop time must be integers."
 
         if not 0 <= start_value < stop_value < 5:
             return False, "Validation failed: 0 <= start < stop < 5 is required."
